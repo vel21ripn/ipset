@@ -261,6 +261,8 @@ static inline int nla_put_net64(struct sk_buff *skb, int attrtype, __be64 value)
 	ipv6_skip_exthdr(skbuff, start, nexthdrp)
 #endif
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,1,0)
+
 #ifndef HAVE_KVCALLOC
 #define kvcalloc(n, size, flags)	kcalloc(n, size, flags)
 #endif
@@ -274,6 +276,9 @@ static inline void kvfree(const void *addr)
 	else
 		kfree(addr);
 }
+#endif
+#else
+#include <linux/vmalloc.h>
 #endif
 
 #ifndef HAVE_BITMAP_ZALLOC
@@ -587,6 +592,8 @@ static inline int ipset_nfnetlink_unicast(struct sock *ctnl, struct sk_buff *skb
 #ifndef GFP_KERNEL_ACCOUNT
 #define GFP_KERNEL_ACCOUNT GFP_KERNEL
 #endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,1,0)
 static inline void *kvzalloc(size_t size, gfp_t flags)
 {
 	void *members = NULL;
@@ -606,6 +613,7 @@ static inline void *kvzalloc(size_t size, gfp_t flags)
 
 	return members;
 }
+#endif
 #endif
 #endif /* IP_SET_COMPAT_HEADERS */
 #endif /* __IP_SET_COMPAT_H */
