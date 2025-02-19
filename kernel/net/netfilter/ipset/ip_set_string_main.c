@@ -35,7 +35,9 @@
 #include <linux/netfilter/ipset/ip_set_string.h>
 #include "libahocorasick.h"
 #if LINUX_VERSION_CODE > KERNEL_VERSION(5, 4, 0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)
 MODULE_IMPORT_NS(NET_IPSET);
+#endif
 #endif
 
 #ifdef IP_SET_DEBUG

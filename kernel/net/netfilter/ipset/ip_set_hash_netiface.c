@@ -147,9 +147,9 @@ static const char *get_physindev_name(const struct sk_buff *skb, struct net *net
 static const char *get_physindev_name(const struct sk_buff *skb)
 {
 	struct net_device *dev = nf_bridge_get_physindev(skb);
+#endif
 	return dev ? dev->name : NULL;
 }
-#endif
 static const char *get_physoutdev_name(const struct sk_buff *skb)
 {
 	struct net_device *dev = nf_bridge_get_physoutdev(skb);

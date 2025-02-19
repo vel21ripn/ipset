@@ -24,7 +24,9 @@
 #include <linux/netfilter/ipset/ip_set.h>
 #include <linux/netfilter/ipset/ip_set_ipcidr.h>
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,4,0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,6,0)
 MODULE_IMPORT_NS(NET_IPSET);
+#endif
 #endif
 
 //#define IP_SET_DEBUG
@@ -35,7 +37,7 @@ MODULE_IMPORT_NS(NET_IPSET);
 #define DBGDATA(a...) a;
 #warning  "DEBUG code"
 #else
-#define DP(fmt, args...)
+#define DP(fmt, args...) {}
 #define DBGDATA(a...)
 #endif
 

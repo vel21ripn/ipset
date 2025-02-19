@@ -2,7 +2,7 @@ NOSTDINC_FLAGS += -I$(KDIR)/include -I$(M)/../include/uapi
 EXTRA_CFLAGS := -DIP_SET_MAX=$(IP_SET_MAX)
 #ccflags-y += -g
 
-ccflags-y += -DDEFAULT_SYMBOL_NAMESPACE=NET_IPSET
+#ccflags-y += -DDEFAULT_SYMBOL_NAMESPACE=NET_IPSET
 
 ip_set-y := ip_set_core.o ip_set_getport.o pfxlen.o
 obj-m += ip_set.o
