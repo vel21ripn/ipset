@@ -141,7 +141,7 @@ hash_netiface4_data_next(struct hash_netiface4_elem *next,
 #if IS_ENABLED(CONFIG_BRIDGE_NETFILTER)
 static const char *get_physindev_name(const struct sk_buff *skb, struct net *net)
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,6,0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,1,75)
         struct net_device *dev = nf_bridge_get_physindev(skb, net);
 #else
 	struct net_device *dev = nf_bridge_get_physindev(skb);
