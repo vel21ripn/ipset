@@ -1217,7 +1217,7 @@ _destroy_all_sets(struct ip_set_net *inst)
 	/* First cancel gc's: set:list sets are flushed as well */
 	for (i = 0; i < inst->ip_set_max; i++) {
 		set = ip_set(inst, i);
-		if (set) {
+		if (set && set->variant->cancel_gc) {
 			set->variant->cancel_gc(set);
 			if (set->type->features & IPSET_TYPE_NAME)
 				need_wait = true;
