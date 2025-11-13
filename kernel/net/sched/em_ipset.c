@@ -16,8 +16,10 @@
 #include <net/ip.h>
 #include <net/pkt_cls.h>
 #include <linux/netfilter/ipset/ip_set_compat.h>
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,16,0)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,4,0)
 MODULE_IMPORT_NS(NET_IPSET);
+#endif
 #endif
 
 #ifdef HAVE_TCF_EMATCH_OPS_CHANGE_ARG_NET

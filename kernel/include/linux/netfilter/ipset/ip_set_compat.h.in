@@ -506,7 +506,7 @@ static inline struct nlmsghdr *nfnl_msg_put(struct sk_buff *skb, u32 portid,
 #define GC_ARG			struct timer_list *t
 #define TIMER_SETUP(a, b)	timer_setup(a, b, 0)
 #define INIT_GC_VARS(type, var)				\
-	struct type *var = from_timer(var, t, gc); 	\
+	struct type *var = timer_container_of(var, t, gc); 	\
 	struct ip_set *set = var->set
 #else
 #define GC_ARG			unsigned long ul_set

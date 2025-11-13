@@ -720,6 +720,12 @@ static int string_list(const struct ip_set *set,
     return res && offset[0] <= offset[1] ? -EMSGSIZE : 0;
 }
 
+static void
+empty_cancel_gc(struct ip_set *set)
+{
+        /* Notings */
+}
+
 static const struct ip_set_type_variant string_op = {
     .kadt   = string_kadt,
     .uadt   = string_uadt,
@@ -728,6 +734,7 @@ static const struct ip_set_type_variant string_op = {
     .flush  = string_flush,
     .head   = string_head,
     .list   = string_list,
+	.cancel_gc = empty_cancel_gc,
 };
 
 static int _create(struct net *net, struct ip_set *set, struct nlattr *tb[], u32 flags,int lc)

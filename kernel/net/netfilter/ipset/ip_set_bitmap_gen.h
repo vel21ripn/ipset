@@ -301,9 +301,12 @@ static void
 mtype_cancel_gc(struct ip_set *set)
 {
 	struct mtype *map = set->data;
-
 	if (SET_WITH_TIMEOUT(set))
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0)
 		del_timer_sync(&map->gc);
+#else
+		timer_delete_sync(&map->gc);
+#endif
 }
 
 static const struct ip_set_type_variant mtype = {

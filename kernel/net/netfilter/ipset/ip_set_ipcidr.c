@@ -1212,6 +1212,11 @@ static bool ipcidr_same_set(const struct ip_set *a, const struct ip_set *b)
 		x->masklen == y->masklen &&
 		x->mark == y->mark && x->mask == y->mask;
 }
+static void
+ipcidr_cancel_gc(struct ip_set *set)
+{
+        /* Notings */
+}
 
 static const struct ip_set_type_variant ipcidr_op = {
 	.kadt	= ipcidr_kadt,
@@ -1222,6 +1227,7 @@ static const struct ip_set_type_variant ipcidr_op = {
 	.head	= ipcidr_head,
 	.list	= ipcidr_list,
 	.same_set = ipcidr_same_set,
+	.cancel_gc = ipcidr_cancel_gc,
 };
 
 static int create(struct net *net, struct ip_set *set, struct nlattr *tb[], u32 flags)
