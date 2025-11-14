@@ -163,24 +163,22 @@ static void free_one_string(one_string_t *str) {
 
 static one_string_t *alloc_one_string(const char *str,size_t len,int cext) {
     one_string_t *r;
-    size_t hlen;
+    size_t hlen,alen;
     int ofs;
 
     if(!len) return NULL;
 
     hlen = parse_hex_string(str,len,NULL);
 
-    r = (one_string_t *)kmalloc(sizeof(one_string_t)+len+1+hlen+1 +
-                    sizeof(struct ip_set_counter)*cext, GFP_ATOMIC);
+    alen = sizeof(one_string_t)+len+1+hlen+1 + sizeof(struct ip_set_counter)*cext;
+    r = (one_string_t *)kmalloc(alen, GFP_ATOMIC);
     if(!r) return r;
+    memset((char *)r,0, alen);
+
     r->next = NULL;
     r->len = len;
     r->hlen = hlen;
     ofs = 0;
-    if(cext) {
-        ofs += sizeof(struct ip_set_counter);
-        memset(r->data,0,sizeof(struct ip_set_counter));
-    }
     r->hstr = &r->data[ofs];
     parse_hex_string(str,len,r->hstr);
     ofs += hlen+1;
