@@ -510,7 +510,7 @@ int c;
 	c = 0;
 	lt = NULL;
 	do {
-		auto uint32_t tmask = l2m[t->mlen];
+		uint32_t tmask = l2m[t->mlen];
 		DP("   %s == %s ?",__str_ip(ip & tmask,_ip1),
 				__str_ip(t->ip,_ip2));
 
