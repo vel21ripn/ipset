@@ -466,6 +466,20 @@ if(n->l0 && n->l1 && n->l0->f_act && n->l1->f_act) {
 		n->f_tmo = n->l0->f_tmo;
 		n->f_mark = n->l0->f_mark;
 		n->f_prio = n->l0->f_prio;
+		n->f_cnt = SET_WITH_COUNTER(map->set) ? 1:0;
+		if(n->f_cnt) {
+			struct ip_set_counter *cnt = get_counters(map->set,n);
+			struct ip_set_counter *l_cnt = get_counters(map->set,n->l0);
+			if(cnt && l_cnt) {
+				atomic64_set(&cnt->packets,atomic64_read(&l_cnt->packets));
+				atomic64_set(&cnt->bytes,atomic64_read(&l_cnt->bytes));
+			}
+			l_cnt = get_counters(map->set,n->l1);
+			if(cnt && l_cnt) {
+				atomic64_add(atomic64_read(&l_cnt->packets),&cnt->packets);
+				atomic64_add(atomic64_read(&l_cnt->bytes),&cnt->bytes);
+			}
+		}
 		_compress(n->l0,1,map);
 		_compress(n->l1,1,map);
 		n->l0 = NULL;
