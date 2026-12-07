@@ -60,7 +60,7 @@ struct one_string {
     size_t      hlen; // length of hex string
     char        *hstr;
     char        *str;
-    char        data[0]; 
+    char        data[]; 
     /* counter ext + hex_string + '\0' +  string + '\0' */
 };
 
@@ -77,12 +77,19 @@ struct ip_set_string {
 };
 
 #ifdef IP_SET_DEBUG
+static char __c2hex[17] = "0123456789abcdef";
 static void ascii_str(const char *str,size_t len,char *buf,size_t buf_len) {
-    int i;
-    for(i=0; i < len && i < buf_len; i++) {
-        buf[i] = (str[i] >= ' ' && str[i] <= 127) ? str[i]:'.';
+    int i,j;
+    for(i=0,j=0; i < len && j < buf_len-3; i++,j++) {
+		if(str[i] >= ' ' && str[i] <= 127) {
+			buf[j] = str[i];
+		} else {
+			buf[j++] = '\\';
+			buf[j++] = __c2hex[(str[i] >> 4) & 0xf];
+			buf[j]   = __c2hex[str[i] & 0xf];
+		}
     }
-    buf[i] = 0;
+    buf[j] = 0;
 }
 #endif
 
@@ -160,6 +167,14 @@ static int parse_hex_string(const char *str,size_t len,char *dest) {
 static void free_one_string(one_string_t *str) {
 	kfree(str);
 }
+#ifdef IP_SET_DEBUG
+static void dump_one_str(one_string_t *r) {
+        	char buf[256*3+2];
+        	ascii_str(r->hstr,r->hlen,buf,sizeof(buf)-1);
+			pr_info("%s: alloc %d:'%.*s' %d:'%s'\n",__func__,
+					 (int)r->len, (int)r->len,r->str, (int)r->hlen, buf);
+}
+#endif
 
 static one_string_t *alloc_one_string(const char *str,size_t len,int cext) {
     one_string_t *r;
@@ -178,12 +193,15 @@ static one_string_t *alloc_one_string(const char *str,size_t len,int cext) {
     r->next = NULL;
     r->len = len;
     r->hlen = hlen;
-    ofs = 0;
+    ofs = sizeof(struct ip_set_counter)*cext;
     r->hstr = &r->data[ofs];
     parse_hex_string(str,len,r->hstr);
     ofs += hlen+1;
     r->str = &r->data[ofs];
     memcpy(r->str,str,len+1);
+#ifdef IP_SET_DEBUG
+	dump_one_str(r);
+#endif
     return r;
 }
 
@@ -332,12 +350,8 @@ static int acho_build(struct ip_set_string *map, int op, one_string_t *str) {
     r = automata ? acho_match_string0(automata,str->hstr,str->hlen) : 0;
 
 #ifdef IP_SET_DEBUG
-    {
-        char buf[128];
-        ascii_str(str->hstr,str->hlen,buf,sizeof(buf)-1);
-        DP("%s '%s' len %zu hstr '%s' hlen:%zu match %d\n",
-            op ? "ADD":"DEL",str->str,str->len, buf,str->hlen,r);
-    }
+    pr_info("%s: %s ",__func__, op ? "ADD":"DEL");
+	dump_one_str(str);
 #endif
 
     if(op) {

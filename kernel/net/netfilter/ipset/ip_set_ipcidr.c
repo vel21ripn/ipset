@@ -142,9 +142,9 @@ static struct one_string *alloc_one_string(struct ip_set_ipcidr *map, char *str)
 	s->str_len = str_len;
 	atomic_set(&s->ref,1);
 	memcpy(&s->str,str,str_len+1);
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	list_add_tail(&s->list,&map->str);
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 	DP("%s (%s, %s) alloc\n",__func__,map->set->name,str);
 	return s;
 }
@@ -158,17 +158,17 @@ static struct one_string *find_one_string(struct ip_set_ipcidr *map, char *str) 
 	str_len = strlen(str);
 	if(str_len > 254) str_len = 254;
 
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	list_for_each(listptr, &map->str) {
 		s = list_entry(listptr, struct one_string, list);
 		if( s->str_len == str_len &&
 		    !memcmp(str,&s->str,str_len)) {
-			spin_unlock(&map->str_lock);
+			spin_unlock_bh(&map->str_lock);
 			DP("%s (%s, %s) OK\n",__func__,map->set->name,str);
 			return s;
 		}
 	}
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 	DP("%s (%s, %s) NO\n",__func__,map->set->name,str);
 	return NULL;
 }
@@ -188,13 +188,13 @@ static void free_one_str(struct ip_set_ipcidr *map) {
 	struct list_head *listptr,*q;
 	struct one_string *s;
 
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	list_for_each_safe(listptr,q, &map->str) {
 		s = list_entry(listptr, struct one_string, list);
 		if(free_one_string(s))
 			DP("%s BUG! %s : %s busy\n",__func__,map->set->name,s->str);
 	}
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 }
 
 static inline void print_one_str(struct ip_set_ipcidr *map) {
@@ -202,13 +202,13 @@ static inline void print_one_str(struct ip_set_ipcidr *map) {
 	struct list_head *listptr;
 	struct one_string *s;
 
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	list_for_each(listptr, &map->str) {
 		s = list_entry(listptr, struct one_string, list);
 		DP("%s %s ref %d : %s \n",__func__,map->set->name,
 				atomic_read(&s->ref),s->str);
 	}
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 #endif
 }
 
@@ -217,12 +217,12 @@ static size_t total_one_str(struct ip_set_ipcidr *map) {
 	struct one_string *s;
 	size_t size = 0;
 
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	list_for_each(listptr, &map->str) {
 		s = list_entry(listptr, struct one_string, list);
 		size += s->str_len;
 	}
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 	return size;
 }
 
@@ -300,13 +300,13 @@ const struct ip_set *set = map->set;
 struct one_string **str;
 
 	if(!(n && SET_WITH_COMMENT(set))) return;
-	spin_lock(&map->str_lock);
+	spin_lock_bh(&map->str_lock);
 	str = get_comment(set,n);
 	if(str && *str) {
 		free_one_string(*str);
 		WRITE_ONCE(*str,NULL);
 	}
-	spin_unlock(&map->str_lock);
+	spin_unlock_bh(&map->str_lock);
 }
 
 static void free_node(tree_node_t *n,struct ip_set_ipcidr *map)
@@ -619,7 +619,7 @@ uint32_t tmask;
 			    struct ip_set_counter *t_cnt = get_counters(set,t);
 			    if(t_cnt) *t_cnt = *o_cnt;
 			}
-			spin_lock(&map->str_lock);
+			spin_lock_bh(&map->str_lock);
 			{
 			    struct one_string **t_str = get_comment(set,t);
 			    if(t_str) {
@@ -629,7 +629,7 @@ uint32_t tmask;
 			    }
 			}
 			t->f_strlen = o_str ? o_str->str_len:0;
-			spin_unlock(&map->str_lock);
+			spin_unlock_bh(&map->str_lock);
 
 			DP("new value %s\n",__print_node(t,_ip1,sizeof(_ip1)));
 		    } else { // DEL
@@ -943,9 +943,9 @@ ipcidr_uadt(struct ip_set *set, struct nlattr *tb[],
 			}
 			u_compress(set);
 			if(o_str) {
-				spin_lock(&map->str_lock);
+				spin_lock_bh(&map->str_lock);
 				free_one_string(o_str);
-				spin_unlock(&map->str_lock);
+				spin_unlock_bh(&map->str_lock);
 			}
 			return ret;
 			}
